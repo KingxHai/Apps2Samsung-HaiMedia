@@ -463,4 +463,69 @@ namespace Apps2Samsung.Helpers.Jellyfin.Plugins
                 gitHub + "HomeScreenSections.css");
         }
     }
+
+    // ------------------------
+    // Hai Media (loader + modules + styles, all served anonymously by the plugin)
+    // ------------------------
+    /// <summary>
+    /// Copies every browser file of the Hai Media plugin into plugin_cache/HaiMedia/ (scripts transpiled to
+    /// ES2015, styles as they are) and injects only the loader and its base stylesheet. The loader, hm-core.js,
+    /// reads the enabled modules from /HaiMedia/Config with ApiClient.getUrl and loads them from its own folder,
+    /// so they come from the app; a module the app doesn't have is fetched from the server instead.
+    /// </summary>
+    public sealed class HaiMediaPatch : IJellyfinPluginPatch
+    {
+        // Used when the server doesn't list its files (shouldn't happen from MinimumVersion on).
+        private static readonly string[] KnownFiles =
+        [
+            "hm-core.js", "hm-seerr.js", "hm-requests.js", "hm-home.js", "hm-hero.js", "hm-logbook.js", "hm-series-tracks.js",
+            "hm.css", "hm-features.css", "hm-hero.css",
+        ];
+
+        public async Task ApplyAsync(PluginPatchContext ctx)
+        {
+            var manager = ctx.PluginManager;
+            var dir = Path.Combine(ctx.PluginCacheDir, "HaiMedia");
+            Directory.CreateDirectory(dir);
+
+            var files = KnownFiles.ToList();
+            var list = await manager.DownloadStringAsync(UrlHelper.CombineUrl(ctx.ServerUrl, "/HaiMedia/web/files.json"));
+            if (list != null)
+            {
+                try
+                {
+                    using var doc = System.Text.Json.JsonDocument.Parse(list);
+                    var parsed = doc.RootElement.GetProperty("files").EnumerateArray().Select(e => e.GetString()).OfType<string>().ToList();
+                    if (parsed.Count > 0) files = parsed.Where(f => f != "hm-demo.js").ToList();   // developer demo stays out
+                }
+                catch (Exception ex) { Trace.WriteLine($"⚠ Hai Media: files.json unreadable, using the built-in list: {ex.Message}"); }
+            }
+
+            var gotCore = false;
+            foreach (var file in files)
+            {
+                var url = UrlHelper.CombineUrl(ctx.ServerUrl, "/HaiMedia/web/" + file);
+                if (file.EndsWith(".js", StringComparison.OrdinalIgnoreCase))
+                {
+                    var local = await manager.DownloadAndTranspileAsync(url, ctx.PluginCacheDir, Path.Combine("HaiMedia", file));
+                    if (local != null && file == "hm-core.js") gotCore = true;
+                }
+                else
+                {
+                    var bytes = await manager.DownloadBytesAsync(url);
+                    if (bytes != null) await File.WriteAllBytesAsync(Path.Combine(dir, file), bytes);
+                }
+            }
+
+            if (!gotCore)
+            {
+                Trace.WriteLine("⚠ Hai Media: hm-core.js not downloaded, plugin not injected.");
+                return;
+            }
+            if (File.Exists(Path.Combine(dir, "hm.css"))) ctx.InjectStyle("plugin_cache/HaiMedia/hm.css");
+            const string src = "plugin_cache/HaiMedia/hm-core.js";
+            ctx.InjectScript($"<script defer src=\"{src}\"></script>", src);
+            Trace.WriteLine($"✓ Hai Media: {files.Count} files cached, loader injected.");
+        }
+    }
 }

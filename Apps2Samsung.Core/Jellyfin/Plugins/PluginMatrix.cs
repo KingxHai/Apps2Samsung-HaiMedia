@@ -69,6 +69,15 @@ namespace Apps2Samsung.Helpers.Jellyfin.Plugins
                     "/MediaCarousel/media-carousel.js"
                 },
                 MinimumVersion = new Version(4, 4, 2, 0)
+            },
+            new PluginMatrixEntry
+            {
+                // Hai Media for Web (requests, home rows, logbook, featured carousel, per-series languages).
+                // From 0.1.20.0 the plugin serves /HaiMedia/web/files.json and its loader runs from the app's
+                // own folder ("bundled" mode); older versions would try to reload themselves from the server.
+                Name = "Hai Media",
+                FallbackUrls = new(),
+                MinimumVersion = new Version(0, 1, 20, 0)
             }
         ];
         public static readonly List<ServerAssetRule> ServerAssetRules =
