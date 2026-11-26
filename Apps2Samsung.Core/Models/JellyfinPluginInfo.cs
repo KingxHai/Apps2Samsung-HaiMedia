@@ -8,6 +8,9 @@ namespace Apps2Samsung.Models
         public string Name { get; set; }
         public string Id { get; set; }
         public string? Version { get; set; }
+
+        /// <summary>Jellyfin's plugin status ("Active", "Disabled", "Restart", ...), as /Plugins reports it.</summary>
+        public string? Status { get; set; }
     }
 
     public class PluginMatrixEntry
