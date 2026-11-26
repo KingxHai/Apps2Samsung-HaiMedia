@@ -220,6 +220,14 @@ namespace Apps2Samsung.Helpers.Jellyfin.Plugins
                     continue;
                 }
 
+                // A plugin the admin switched off on the server shouldn't come back on the TV
+                if (string.Equals(plugin?.Status, "Disabled", StringComparison.OrdinalIgnoreCase)
+                    || string.Equals(plugin?.Status, "Malfunctioned", StringComparison.OrdinalIgnoreCase))
+                {
+                    Trace.WriteLine($"⏭ Plugin '{plugin!.Name}' is {plugin.Status} on the server, skipping.");
+                    continue;
+                }
+
                 var entry = _pluginManager.FindPluginEntry(plugin);
                 if (entry == null) continue;
 
