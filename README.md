@@ -1,3 +1,9 @@
+> **Hai Media fork.** Same as [Apps2Samsung](https://github.com/Apps2Samsung/Apps2Samsung), plus the
+> [Hai Media for Web](https://haimedia.nl) Jellyfin plugin in the supported plugin list: with "Download Jellyfin
+> plugins" on, its requests page, home rows, logbook, featured carousel and per-series languages are built into the
+> Jellyfin app on the TV (plugin 0.1.20.0 or newer). The change lives in `Apps2Samsung.Core/Jellyfin/Plugins`
+> (`HaiMediaPatch`). Everything else follows upstream.
+
 # Apps2Samsung
 
 Install any app on your Samsung TV.

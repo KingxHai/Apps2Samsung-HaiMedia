@@ -41,6 +41,7 @@ namespace Apps2Samsung.Helpers.Jellyfin.Plugins
                 ["Home Screen Sections"] = () => new HomeScreenSectionsPatch(),
                 ["NotifySync"]           = () => new NotifySyncPatch(),
                 ["Media Carousel"]       = () => new MediaCarouselPatch(),
+                ["Hai Media"]            = () => new HaiMediaPatch(),
             };
 
         public PluginMatrixEntry? FindPluginEntry(JellyfinPluginInfo? plugin)

@@ -34,6 +34,7 @@ the plugins' release manifests and GitHub releases (2026-10-20).
 | Home Screen Sections | any | 2.x | 2.4 – 3.0 | 3.0+ | `/HomeScreen/home-screen-sections.{js,css}` from 2.2.5.0; older versions from GitHub at their release tag. |
 | NotifySync | **6.0.0.0** (`MinimumVersion`) | – | – (10.11 builds end at 5.8.4) | 6.0+ | `/NotifySync/client.js`. Before 6.0 the client fetched relative to the page origin, which in the app isn't the server. |
 | Media Carousel | **4.4.2.0** (`MinimumVersion`) | – | – (10.11 builds end at 3.15.1) | 4.4.2+ | `/MediaCarousel/media-carousel.js`. Before 4.4.2 it didn't build its addresses with `ApiClient.getUrl`. |
+| Hai Media *(this fork)* | **0.1.20.0** (`MinimumVersion`) | – | – | 0.1.20+ | `/HaiMedia/web/files.json` lists the loader, modules and styles; all are cached under `plugin_cache/HaiMedia/` and only `hm-core.js` + `hm.css` are injected. The loader then loads the enabled modules from that folder (bundled mode). |
 | KefinTweaks | v0.1 | any | any | any | JS Injector user script: roots read from `public.js`, every module downloaded from that root (fallback v0.5.2) and redirected to the local copy. `scripts/games.js` is left out (inline scripts in fetched HTML). |
 
 Known open points:
