@@ -173,6 +173,11 @@ namespace Apps2Samsung.Helpers.Jellyfin.Patches
             credentialsScript.AppendLine($"    var serverName = '{HtmlUtils.EscapeJsString(serverName)}';");
             credentialsScript.AppendLine($"    var userId = '{HtmlUtils.EscapeJsString(userId)}';");
             credentialsScript.AppendLine($"    var accessToken = '{HtmlUtils.EscapeJsString(accessToken)}';");
+            // Only on the first start after this install: afterwards the app keeps its own session, a manual sign-in
+            // included. Signing in to Apps2Samsung again revokes the baked token (Jellyfin replaces the token of that
+            // device), and writing the dead token back on every start signed the TV out on every start.
+            credentialsScript.AppendLine("    var applied = 'a2s-' + accessToken.slice(-10);");
+            credentialsScript.AppendLine("    if (localStorage.getItem('a2s_autologin_applied') === applied) { console.log('[Auto-Login] Already applied for this install, keeping the current session'); return; }");
             credentialsScript.AppendLine();
             credentialsScript.AppendLine("    // Create credentials object matching Jellyfin's expected format");
             credentialsScript.AppendLine("    // Using real server ID (GUID) from /System/Info/Public");
@@ -198,6 +203,7 @@ namespace Apps2Samsung.Helpers.Jellyfin.Patches
             credentialsScript.AppendLine();
             credentialsScript.AppendLine("    // Store in localStorage");
             credentialsScript.AppendLine("    localStorage.setItem('jellyfin_credentials', JSON.stringify(credentials));");
+            credentialsScript.AppendLine("    localStorage.setItem('a2s_autologin_applied', applied);");
             credentialsScript.AppendLine();
             credentialsScript.AppendLine("    console.log('[Auto-Login] Credentials injected for server: ' + serverName + ' (' + serverUrl + ') with ID: ' + serverId);");
             credentialsScript.AppendLine("  } catch(e) {");
